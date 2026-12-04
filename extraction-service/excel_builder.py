@@ -16,6 +16,7 @@ Two pricing models, chosen by the user in the browser:
 Grayscale only, by request - no color fills or colored text anywhere.
 """
 from io import BytesIO
+import re
 import math
 import textwrap
 from math import ceil
@@ -60,7 +61,12 @@ def _to_number(v):
     if v is None or v == "":
         return None
     try:
-        return float(str(v).replace(",", "."))
+        # The frontend formats prices with toLocaleString("fr-FR"), which
+        # inserts a NARROW NO-BREAK SPACE (U+202F) as the thousands
+        # separator ("1 200,50"). Strip every kind of whitespace first,
+        # otherwise float() fails and the price silently disappears.
+        cleaned = re.sub(r"\s+", "", str(v)).replace(",", ".")
+        return float(cleaned)
     except (ValueError, TypeError):
         return None
 
